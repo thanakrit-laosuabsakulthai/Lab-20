@@ -54,6 +54,7 @@ Unit::Unit(string t,string n){
 	}
 	hp = hpmax;	
 	guard_on = false;
+	dodge_on = false;
 	equipment = NULL;
 }
 
@@ -72,8 +73,23 @@ void Unit::showStatus(){
 	}
 }
 
+Equipment::Equipment(int h,int a,int d){
+	hpmax = h;
+	atk = a;
+	def = d;
+}
+
+vector<int> Equipment::getStat(){
+	vector<int> stat;
+	stat.push_back(hpmax);
+	stat.push_back(atk);
+	stat.push_back(def);
+	return stat;
+}
+
 void Unit::newTurn(){
 	guard_on = false; 
+	dodge_on = false;
 }
 
 int Unit::beAttacked(int oppatk){
@@ -82,6 +98,16 @@ int Unit::beAttacked(int oppatk){
 		dmg = oppatk-def;	
 		if(guard_on) dmg = dmg/3;
 	}	
+	
+	if(dodge_on){
+		int dodge_success = rand()%2;
+		if(dodge_success == 1){
+			dmg = 0;
+		}else{
+			dmg = dmg*2;
+		}
+	}
+	
 	hp -= dmg;
 	if(hp <= 0){hp = 0;}
 	
@@ -91,6 +117,36 @@ int Unit::beAttacked(int oppatk){
 int Unit::attack(Unit &opp){
 	return opp.beAttacked(atk);
 }
+
+// modified
+
+int Unit::ultimateAttack(Unit &opp){
+	return opp.beAttacked(atk*2);
+}
+
+void Unit::dodge(){
+	dodge_on = true;
+}
+
+void Unit::equip(Equipment *pointer_to_equipment){
+	Equipment &old_equipment = *equipment;
+	Equipment &new_equipment = *pointer_to_equipment;
+	if(equipment != NULL){
+		vector<int> old_stat = old_equipment.getStat();
+		hpmax = hpmax - old_stat[0];
+		atk = atk - old_stat[1];
+		def = def - old_stat[2];
+	}
+	
+	vector<int> new_stat = new_equipment.getStat();
+	hpmax = hpmax + new_stat[0];
+	atk = atk + new_stat[1];
+	def = def + new_stat[2];
+	
+	equipment = pointer_to_equipment;
+	if(hp > hpmax) hp = hpmax;
+}
+
 
 int Unit::heal(){
 	int h = rand()%21 + 10;
